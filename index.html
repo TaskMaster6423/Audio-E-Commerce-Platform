@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>RED-AUDIO | Elite Sound</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body x-data="shopData()" x-init="syncData()">
+
+    <nav class="fixed top-0 w-full z-50 py-6 px-12 border-b border-white/5 bg-black/90 backdrop-blur-xl flex justify-between items-center">
+        <h1 class="text-3xl font-black text-red-600 tracking-tighter uppercase">Red-Audio</h1>
+        <div class="flex gap-8 text-[10px] font-black uppercase tracking-widest text-zinc-400">
+            <template x-for="cat in categories" :key="cat.slug">
+                <a :href="'#'+cat.slug" class="hover:text-red-500 transition" x-text="cat.name"></a>
+            </template>
+        </div>
+    </nav>
+
+    <header class="h-screen flex items-center justify-center text-center relative overflow-hidden" 
+            style="background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('https://images.unsplash.com/photo-1558002038-103792e07b70?q=80&w=2000'); background-size: cover; background-position: center;">
+        <div>
+            <p class="text-red-600 font-black tracking-[0.5em] mb-4 uppercase text-sm">Industrial Precision</p>
+            <h1 class="text-9xl font-black italic uppercase leading-[0.8]">Master <br><span class="text-red-600">Works.</span></h1>
+        </div>
+    </header>
+
+    <section class="py-32 bg-black">
+        <div class="max-w-[1700px] mx-auto px-10">
+            <h2 class="text-xs font-black tracking-[0.8em] text-red-600 uppercase mb-4 italic">The Elite Choice</h2>
+            <h3 class="text-6xl font-black uppercase mb-16">Featured <span class="text-zinc-800 italic">Models</span></h3>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <template x-for="prod in products.filter(p => p.isFeatured)" :key="prod.id">
+                    <div class="bg-zinc-900/50 border border-red-900/30 rounded-[3rem] p-10 flex flex-col md:flex-row gap-10 items-center cursor-pointer hover:border-red-600 transition duration-500" @click="selected = prod">
+                        <img :src="prod.img" class="w-full md:w-1/2 h-80 object-cover rounded-[2rem] shadow-2xl">
+                        <div class="flex-1">
+                            <span class="bg-red-600 px-3 py-1 rounded text-[10px] font-black tracking-widest uppercase mb-4 inline-block">Masterpiece</span>
+                            <h4 class="text-4xl font-black uppercase mb-4" x-text="prod.name"></h4>
+                            <div class="flex justify-between items-center mt-10 border-t border-white/10 pt-6">
+                                <span class="text-3xl font-black text-red-600" x-text="'$' + prod.price"></span>
+                                <button class="bg-white text-black px-6 py-2 rounded-xl font-black text-[10px]">DETAILS</button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <main class="py-20">
+        <template x-for="cat in categories" :key="cat.slug">
+            <section :id="cat.slug" class="max-w-[1700px] mx-auto px-10 mb-32">
+                <h2 class="text-6xl font-black uppercase italic mb-16 border-l-8 border-red-600 pl-8" x-text="cat.name"></h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                    <template x-for="prod in products.filter(p => p.category === cat.slug)" :key="prod.id">
+                        <div class="product-card group cursor-pointer" @click="selected = prod">
+                            <div class="hover-overlay">
+                                <h4 class="text-2xl font-black uppercase mb-4" x-text="prod.name"></h4>
+                                <button class="mt-4 border-2 border-white px-10 py-3 font-black text-xs">VIEW FULL SPECS</button>
+                            </div>
+                            <img :src="prod.img" class="w-full h-96 object-cover">
+                            <div class="p-8 flex justify-between items-center">
+                                <h3 class="text-2xl font-bold uppercase" x-text="prod.name"></h3>
+                                <span class="text-3xl font-black text-red-600" x-text="'$' + prod.price"></span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </section>
+        </template>
+    </main>
+
+    <div x-show="selected" class="modal-bg overflow-y-auto" x-transition>
+        <div class="max-w-7xl w-full relative grid grid-cols-1 lg:grid-cols-2 gap-20 items-start">
+            <button @click="selected = null" class="fixed top-10 right-10 text-5xl hover:text-red-600 transition">✕</button>
+            <img :src="selected?.img" class="rounded-[3rem] w-full sticky top-0 shadow-2xl border border-white/10">
+            <div class="pb-20">
+                <h2 class="text-8xl font-black uppercase italic mb-6 text-red-600" x-text="selected?.name"></h2>
+                <p class="text-zinc-400 text-xl leading-relaxed mb-16" x-text="selected?.desc"></p>
+                <div class="text-6xl font-black mb-10" x-text="'$' + selected?.price"></div>
+                <div class="space-y-6">
+                    <h4 class="text-xs font-black uppercase tracking-[0.3em] text-zinc-500 mb-6">User Reviews</h4>
+                    <template x-for="rev in selected?.reviews">
+                        <div class="bg-white/5 p-8 rounded-[2rem] border border-white/5">
+                            <div class="flex justify-between mb-4">
+                                <span class="text-red-600 font-black uppercase italic" x-text="rev.user"></span>
+                                <div class="text-yellow-500 text-xs">★★★★★</div>
+                            </div>
+                            <p class="text-zinc-400 italic" x-text="'&quot;' + rev.comment + '&quot;'"></p>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function shopData() {
+            return {
+                selected: null, categories: [], products: [],
+                syncData() {
+                    this.categories = JSON.parse(localStorage.getItem('ra_categories')) || [];
+                    this.products = JSON.parse(localStorage.getItem('ra_products')) || [];
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>RED-AUDIO | Master Control</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body x-data="adminData()" x-init="loadData()" class="p-16">
+
+    <div class="flex justify-between items-center mb-20 border-b border-white/10 pb-10">
+        <h1 class="text-5xl font-black italic text-red-600 uppercase">Master Panel</h1>
+        <div class="flex gap-4">
+            <button @click="showCatModal = true" class="bg-zinc-800 px-8 py-3 rounded-xl font-bold text-xs uppercase">New Section</button>
+            <button @click="openAdd()" class="bg-red-600 px-8 py-3 rounded-xl font-black text-xs uppercase">+ Add Product</button>
+        </div>
+    </div>
+
+    <div class="space-y-16">
+        <template x-for="(cat, cIdx) in categories" :key="cat.slug">
+            <div class="bg-zinc-900/30 p-10 rounded-[3rem] border border-white/5">
+                <div class="flex justify-between items-center mb-10">
+                    <div class="flex items-center gap-6">
+                        <div class="flex flex-col gap-1">
+                            <button @click="moveCat(cIdx, -1)" class="bg-white/5 p-1 rounded hover:bg-red-600 text-[10px]">▲</button>
+                            <button @click="moveCat(cIdx, 1)" class="bg-white/5 p-1 rounded hover:bg-red-600 text-[10px]">▼</button>
+                        </div>
+                        <input type="text" x-model="cat.name" @change="saveAll()" class="bg-transparent text-3xl font-black uppercase italic text-red-600 outline-none border-b border-red-600/30 focus:border-red-600">
+                    </div>
+                    <button @click="deleteCat(cat.slug)" class="text-[10px] text-zinc-600 uppercase font-black">Scrap Section</button>
+                </div>
+                
+                <div class="grid grid-cols-1 gap-4">
+                    <template x-for="p in products.filter(prod => prod.category === cat.slug)" :key="p.id">
+                        <div class="bg-black p-6 rounded-2xl flex items-center justify-between border border-white/5">
+                            <div class="flex items-center gap-8">
+                                <img :src="p.img" class="w-16 h-16 rounded-xl object-cover">
+                                <h4 class="text-xl font-black uppercase" x-text="p.name"></h4>
+                            </div>
+                            <div class="flex items-center gap-10">
+                                <span class="text-xs font-black" :class="p.isFeatured ? 'text-red-600' : 'text-zinc-700'">FEATURED</span>
+                                <span class="text-2xl font-black" x-text="'$' + p.price"></span>
+                                <button @click="openEdit(p)" class="text-xs font-black hover:text-red-600">Configure</button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <template x-if="showProdModal">
+        <div class="modal-bg">
+            <div class="bg-zinc-900 p-12 rounded-[3rem] w-full max-w-3xl border border-white/10 overflow-y-auto max-h-[90vh]">
+                <h3 class="text-3xl font-black mb-10 text-red-600 uppercase italic">Device Specs</h3>
+                
+                <label class="text-[10px] uppercase font-bold text-zinc-500 mb-2 block">Visual Data (Upload from Device)</label>
+                <div class="file-dropzone mb-6" onclick="document.getElementById('f-up').click()">
+                    <input type="file" id="f-up" class="hidden" @change="handleUpload($event)">
+                    <p x-text="temp.img ? 'Image Ready' : 'Choose Local File'"></p>
+                    <img x-show="temp.img" :src="temp.img" class="h-24 mx-auto mt-4 rounded-xl">
+                </div>
+
+                <div class="grid grid-cols-2 gap-6">
+                    <input type="text" x-model="temp.name" placeholder="Name" class="input-f">
+                    <input type="number" x-model="temp.price" placeholder="Price" class="input-f">
+                </div>
+
+                <label class="text-[10px] uppercase font-bold text-zinc-500 mb-2 block">Production Line Assignment</label>
+                <select x-model="temp.category" class="input-f">
+                    <option value="">Select Category...</option>
+                    <template x-for="c in categories">
+                        <option :value="c.slug" x-text="c.name"></option>
+                    </template>
+                </select>
+
+                <div class="flex items-center gap-4 mb-8 bg-black/50 p-4 rounded-xl border border-white/5">
+                    <input type="checkbox" x-model="temp.isFeatured" class="h-5 w-5 accent-red-600">
+                    <label class="text-xs font-black uppercase">Feature on Landing Page</label>
+                </div>
+
+                <textarea x-model="temp.desc" placeholder="Detailed Engineering Logs" class="input-f h-32"></textarea>
+
+                <div class="flex justify-end gap-6 mt-10">
+                    <button @click="showProdModal = false" class="text-xs font-bold uppercase text-zinc-500">Discard</button>
+                    <button @click="saveProd()" class="bg-red-600 px-10 py-4 rounded-2xl font-black text-xs uppercase shadow-xl">Sync to Store</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script>
+        function adminData() {
+            return {
+                showCatModal: false, showProdModal: false, newCatName: '',
+                temp: { id: null, name: '', price: '', img: '', desc: '', category: '', isFeatured: false, reviews: [] },
+                categories: [], products: [],
+
+                loadData() {
+                    this.categories = JSON.parse(localStorage.getItem('ra_categories')) || [];
+                    this.products = JSON.parse(localStorage.getItem('ra_products')) || [];
+                },
+                saveAll() {
+                    localStorage.setItem('ra_categories', JSON.stringify(this.categories));
+                    localStorage.setItem('ra_products', JSON.stringify(this.products));
+                },
+                handleUpload(e) {
+                    const f = e.target.files[0];
+                    const r = new FileReader();
+                    r.onload = (ev) => { this.temp.img = ev.target.result; };
+                    r.readAsDataURL(f);
+                },
+                moveCat(idx, dir) {
+                    let to = idx + dir;
+                    if (to < 0 || to >= this.categories.length) return;
+                    let swap = this.categories[idx];
+                    this.categories[idx] = this.categories[to];
+                    this.categories[to] = swap;
+                    this.saveAll();
+                },
+                saveCat() {
+                    if(this.newCatName) {
+                        this.categories.push({ name: this.newCatName, slug: this.newCatName.toLowerCase().replace(/\s+/g, '-') });
+                        this.saveAll(); this.showCatModal = false; this.newCatName = '';
+                    }
+                },
+                openAdd() {
+                    this.temp = { id: Date.now(), name: '', price: '', img: '', desc: '', category: this.categories[0]?.slug || '', isFeatured: false, reviews: [{user:'Verified Buyer', comment:'Best audio quality ever.'}, {user:'ProStudio', comment:'Flawless manufacturing.'}] };
+                    this.showProdModal = true;
+                },
+                openEdit(p) { this.temp = { ...p }; this.showProdModal = true; },
+                saveProd() {
+                    const idx = this.products.findIndex(pr => pr.id === this.temp.id);
+                    if(idx > -1) this.products[idx] = { ...this.temp };
+                    else this.products.push({ ...this.temp });
+                    this.saveAll(); this.showProdModal = false;
+                }
+            }
+        }
+    </script>
+</body>
+</html>

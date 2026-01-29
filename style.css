@@ -1,0 +1,44 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;900&display=swap');
+
+:root { --red: #D60000; --dark: #050505; }
+
+body { background: var(--dark); color: white; font-family: 'Outfit', sans-serif; margin: 0; scroll-behavior: smooth; }
+
+/* The Premium Product Card */
+.product-card { 
+    position: relative; overflow: hidden; background: #0a0a0a; 
+    border: 1px solid rgba(255,255,255,0.05); border-radius: 24px; transition: 0.4s; 
+}
+.product-card:hover { border-color: var(--red); transform: translateY(-5px); }
+
+/* Hover Overlay Logic */
+.hover-overlay { 
+    position: absolute; inset: 0; background: rgba(214, 0, 0, 0.95); 
+    display: flex; flex-direction: column; justify-content: center; align-items: center; 
+    opacity: 0; transition: 0.3s; z-index: 20; padding: 20px; text-align: center; 
+}
+.product-card:hover .hover-overlay { opacity: 1; }
+
+/* Modals */
+.modal-bg { 
+    position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.98); 
+    display: flex; align-items: center; justify-content: center; padding: 20px; 
+}
+
+/* Master Control Specifics */
+.input-f { background: #111; border: 1px solid #222; padding: 14px; border-radius: 12px; color: white; width: 100%; margin-bottom: 15px; outline: none; }
+.input-f:focus { border-color: var(--red); }
+
+.file-dropzone {
+    border: 2px dashed #333; padding: 30px; border-radius: 20px; text-align: center; cursor: pointer; transition: 0.3s;
+}
+.file-dropzone:hover { border-color: var(--red); color: var(--red); }
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;900&display=swap');
+:root { --red: #D60000; --dark: #050505; }
+body { background: var(--dark); color: white; font-family: 'Outfit', sans-serif; margin: 0; scroll-behavior: smooth; }
+.product-card { position: relative; overflow: hidden; background: #0a0a0a; border: 1px solid rgba(255,255,255,0.05); border-radius: 24px; transition: 0.4s; }
+.hover-overlay { position: absolute; inset: 0; background: rgba(214, 0, 0, 0.95); display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; transition: 0.3s; z-index: 20; padding: 20px; text-align: center; }
+.product-card:hover .hover-overlay { opacity: 1; }
+.modal-bg { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.98); display: flex; align-items: center; justify-content: center; padding: 40px; }
+.input-f { background: #111; border: 1px solid #222; padding: 14px; border-radius: 12px; color: white; width: 100%; margin-bottom: 15px; outline: none; }
+.input-f:focus { border-color: var(--red); }
